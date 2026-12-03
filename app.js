@@ -48,7 +48,7 @@ function Diagram({rows,mode,sel,setSel,od}){
       t.lab?h("text",{x:l.x,y:l.y+4,textAnchor:"middle",fontSize:11,fontWeight:700,fill:t.on?"var(--red)":"var(--blu)"},t.lab):null));
   });
   els.push(h("circle",{key:"c",cx:hub.x,cy:hub.y,r:7,fill:"var(--fg)"}));
-  return h("svg",{viewBox:"0 0 360 370",className:"w-full max-w-[22rem] mx-auto",role:"img","aria-label":"Top-down CMM view"},els);
+  return h("svg",{viewBox:"0 0 360 370",className:"w-full max-w-[20rem] 2xl:max-w-[27rem] mx-auto",role:"img","aria-label":"Top-down CMM view"},els);
 }
 
 function Probe3D({rows,mode,row,od}){
@@ -58,7 +58,7 @@ function Probe3D({rows,mode,row,od}){
     const el=ref.current;if(!el)return;
     let rd;
     try{rd=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){el.textContent="3D view needs WebGL.";return}
-    const W=()=>el.clientWidth||340,Hh=()=>Math.round(W()*(window.innerWidth>=1024?0.62:0.8));
+    const W=()=>el.clientWidth||340,Hh=()=>Math.round(W()*(window.innerWidth>=1280?0.6:0.8));
     rd.setPixelRatio(Math.min(window.devicePixelRatio||1,2));rd.setSize(W(),Hh());
     rd.domElement.style.touchAction="none";rd.domElement.style.display="block";
     el.appendChild(rd.domElement);
@@ -123,8 +123,8 @@ function Probe3D({rows,mode,row,od}){
   },[rows,row,mode,od,view]);
   return h("div",null,
     h("div",{ref,className:"rounded-lg overflow-hidden",style:{background:"var(--bg)",minHeight:200}}),
-    h("div",{className:"flex gap-2 mt-2"},[["hole","Hole view"],["iso","Isometric"],["top","Top"]].map(v=>h("button",{key:v[0],className:"btn flex-1 "+(view===v[0]?"on":""),onClick:()=>setView(v[0])},v[1]))),
-    h("p",{className:"text-sm mt-1",style:{color:"var(--mut)"}},"Hole view looks at the selected hole from outside the OD. Drag to rotate."));
+    h("div",{className:"flex gap-2 mt-2"},[["hole","Hole view"],["iso","Isometric"],["top","Top"]].map(v=>h("button",{key:v[0],className:"btn flex-1 xl:!min-h-[36px] xl:!py-1 "+(view===v[0]?"on":""),onClick:()=>setView(v[0])},v[1]))),
+    h("p",{className:"text-xs mt-1",style:{color:"var(--mut)"}},"Hole view = looking at the hole from outside the OD. Drag to rotate."));
 }
 
 function App(){
@@ -142,47 +142,47 @@ function App(){
   const rows=useMemo(()=>ok?calc(mode,start,N,cw,od,step):[],[mode,start,N,cw,od,step,ok]);
   const s=Math.min(sel,Math.max(rows.length-1,0));
   const cur=rows[s];
+  const AB=mode==="single"?"A90.0":"A0.0";
   const tabBtn=(k,l)=>h("button",{className:"btn flex-1 "+(mode===k?"on":""),onClick:()=>{setMode(k);setSel(0)}},l);
-  return h("div",{className:"max-w-[1400px] mx-auto p-3 sm:p-4"},
-    h("header",{className:"flex items-center gap-3 mb-3"},
-      h("img",{src:"assets/ultra-logo.png",alt:"Ultra Corpotech Pvt. Ltd.",className:"h-14 w-auto bg-white rounded-lg p-1"}),
+  const two=(on,la,lb,fa,fb)=>h("div",{className:"flex gap-2"},h("button",{className:"btn flex-1 "+(!on?"on":""),onClick:fa},la),h("button",{className:"btn flex-1 "+(on?"on":""),onClick:fb},lb));
+  const lbl=t=>h("div",{className:"font-semibold mb-1"},t);
+  const pre=(list,val,set)=>h("div",{className:"flex flex-wrap gap-2"},list.map(v=>h("button",{key:v,className:"btn xl:!min-h-[36px] xl:!py-1 xl:!px-2 "+(val===v?"on":""),style:{minWidth:44},onClick:()=>{set(String(v));setSel(0)}},v)));
+  const defBlock=byAngle
+    ?h("div",{className:"flex flex-col gap-2"},
+        h("div",{className:"flex items-center gap-3 flex-wrap"},h("input",{type:"number",inputMode:"decimal",step:"any",value:stepS,style:{width:"8rem"},"aria-label":"Angle between holes",onChange:e=>setStepS(e.target.value)}),
+          ok?h("span",{className:"font-semibold"},"→ "+N+" holes"+(Math.abs(360/stepV-Math.round(360/stepV))>1e-6?" (360° does not divide evenly)":"")):null),
+        pre([7.5,15,22.5,30,36,45,60,90],stepV,setStepS))
+    :h("div",{className:"flex flex-col gap-2"},
+        h("div",{className:"flex items-center gap-3 flex-wrap"},h("input",{type:"number",inputMode:"numeric",min:1,max:360,step:1,value:nS,style:{width:"8rem"},"aria-label":"Number of holes",onChange:e=>setNS(e.target.value)}),
+          ok?h("span",{className:"font-semibold"},"→ "+r2(step)+"° between holes"):null),
+        pre([4,6,8,10,12,15,18,24,36],n,setNS));
+  const controls=h("div",{className:"card p-3 mb-2 grid gap-3 md:grid-cols-2 xl:grid-cols-[9rem_minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1fr)] items-start"},
+    h("label",null,lbl("Start angle (°)"),h("input",{type:"number",inputMode:"decimal",step:"any",value:startS,onChange:e=>setStartS(e.target.value)})),
+    h("div",{className:"flex flex-col gap-2"},two(byAngle,"By no. of holes","By angle",()=>setByAngle(false),()=>setByAngle(true)),lbl(byAngle?"Angle between holes (°)":"Number of holes"),defBlock),
+    h("div",null,lbl("Direction (clockwise / counter)"),two(!cw,"↻ CW","↺ CCW",()=>setCw(true),()=>setCw(false))),
+    h("div",null,lbl("Measurement method"),two(od,"ID · inside bore","OD · outside",()=>setOd(false),()=>setOd(true)),h("p",{className:"text-sm mt-1",style:{color:"var(--mut)"}},od?"Probe outside; stylus points inward (hole angle + 180°).":"Probe inside the bore; stylus points outward.")),
+    !ok?h("p",{className:"md:col-span-2 xl:col-span-4 font-semibold",style:{color:"var(--red)"}},"Check the start angle and the hole count (1–360) or the angle step."):null);
+  const tableCard=h("div",{className:"card p-3 order-3 md:col-span-2 xl:col-span-1 xl:order-1"},
+    cur?h("div",{className:"mb-2 p-2 rounded-lg flex items-baseline justify-between gap-2 flex-wrap",style:{background:"var(--hi)"}},
+      h("div",{className:"text-sm",style:{color:"var(--mut)"}},"Hole "+cur.i+" at "+r2(cur.ex)+"° · "+(od?"OD":"ID")+" aim "+r2(cur.aim)+"°"+(cur.tip?" · Tip "+cur.tip.t+" ("+cur.tip.n+")":"")),
+      h("div",{className:"text-2xl font-bold mono"},AB+" B"+sg(cur.b))):null,
+    h("div",{className:"overflow-auto max-h-[28rem] xl:max-h-[calc(100vh-27rem)] xl:min-h-[14rem]"},
+      h("table",{className:"w-full mono"},
+        h("thead",null,h("tr",null,h("th",null,"Hole"),h("th",null,"Exact °"),mode==="star"?h("th",null,"Tip"):null,h("th",null,"Probe head"),h("th",null,"Offset °"))),
+        h("tbody",null,rows.map((r,k)=>h("tr",{key:k,className:k===s?"sel":"",onClick:()=>setSel(k)},
+          h("td",{className:"font-bold"},r.i),h("td",null,r2(r.ex)),
+          mode==="star"?h("td",null,"Tip "+r.tip.t):null,
+          h("td",{className:"font-semibold"},AB+" B"+sg(r.b)),
+          h("td",{style:{color:Math.abs(r.off)>0?"var(--red)":"var(--ac)"}},(r.off>0?"+":"")+r.off)))))));
+  return h("div",{className:"max-w-[1500px] mx-auto p-3 sm:p-4"},
+    h("header",{className:"flex items-center gap-3 mb-2"},
+      h("img",{src:"assets/ultra-logo.png",alt:"Ultra Corpotech Pvt. Ltd.",className:"h-12 w-auto bg-white rounded-lg p-1"}),
       h("div",null,h("h1",{className:"text-2xl sm:text-3xl font-bold leading-tight"},"Fixed Bed CMM : Probe Head Angle Calculator"),h("p",{style:{color:"var(--mut)"}},"RationalDMIS · PC-DMIS · Renishaw"))),
-    
-    h("div",{className:"flex gap-2 mb-3"},tabBtn("single","Single Tip Probe"),tabBtn("star","5-Tip Star Probe")),
-    h("div",{className:"grid lg:grid-cols-[21rem_minmax(0,1fr)_minmax(0,1fr)] gap-3 items-start"},
-      h("div",{className:"flex flex-col gap-3 lg:col-start-1 lg:row-start-1"},
-        h("div",{className:"card p-3 flex flex-col gap-3"},
-          h("label",null,h("span",{className:"font-semibold"},"Starting hole angle (°)"),h("input",{type:"number",inputMode:"decimal",step:"any",value:startS,onChange:e=>setStartS(e.target.value)})),
-          h("div",{className:"flex gap-2"},h("button",{className:"btn flex-1 "+(!byAngle?"on":""),onClick:()=>setByAngle(false)},"By number of holes"),h("button",{className:"btn flex-1 "+(byAngle?"on":""),onClick:()=>setByAngle(true)},"By angle between holes")),
-          byAngle?h("div",{className:"flex flex-col gap-3"},
-            h("label",null,h("span",{className:"font-semibold"},"Angle between holes (°)"),h("input",{type:"number",inputMode:"decimal",step:"any",value:stepS,onChange:e=>setStepS(e.target.value)})),
-            h("div",{className:"flex flex-wrap gap-2"},[7.5,15,22.5,30,36,45,60,90].map(v=>h("button",{key:v,className:"btn "+(stepV===v?"on":""),style:{minWidth:48},onClick:()=>{setStepS(String(v));setSel(0)}},v))),
-            ok?h("p",{className:"font-semibold"},"→ "+N+" holes"+(Math.abs(360/stepV-Math.round(360/stepV))>1e-6?" (360° does not divide evenly)":"")):null)
-          :h("div",{className:"flex flex-col gap-3"},
-            h("label",null,h("span",{className:"font-semibold"},"Number of holes"),h("input",{type:"number",inputMode:"numeric",min:1,max:360,step:1,value:nS,onChange:e=>setNS(e.target.value)})),
-            h("div",{className:"flex flex-wrap gap-2"},[4,6,8,10,12,15,18,24,36].map(v=>h("button",{key:v,className:"btn "+(n===v?"on":""),style:{minWidth:48},onClick:()=>{setNS(String(v));setSel(0)}},v))),
-            ok?h("p",{className:"font-semibold"},"→ "+r2(step)+"° between holes"):null),
-          h("div",{className:"flex gap-2"},h("button",{className:"btn flex-1 "+(cw?"on":""),onClick:()=>setCw(true)},"Clockwise (CW)"),h("button",{className:"btn flex-1 "+(!cw?"on":""),onClick:()=>setCw(false)},"Counter-clockwise (CCW)")),h("div",null,h("div",{className:"font-semibold mb-1"},"Measurement method"),h("div",{className:"flex gap-2"},h("button",{className:"btn flex-1 "+(!od?"on":""),onClick:()=>setOd(false)},"ID · inside bore"),h("button",{className:"btn flex-1 "+(od?"on":""),onClick:()=>setOd(true)},"OD · outside")),h("p",{className:"text-sm mt-1",style:{color:"var(--mut)"}},od?"Probe outside the part; stylus points inward at the hole (hole angle + 180°).":"Probe inside the bore; stylus points outward at the hole.")),
-          !ok?h("p",{style:{color:"var(--red)"},className:"font-semibold"},"Check the start angle and the hole count (1–360) or the angle step."):null),
-        ),
-      h("div",{className:"flex flex-col gap-3 lg:col-start-3 lg:row-start-1"},
-      h("div",{className:"card p-3"},
-          h("div",{className:"font-semibold mb-1"},"Top view"),
-          ok?h(Diagram,{rows,mode,sel:s,setSel,od}):null),
-        h("div",{className:"card p-3"},
-          h("div",{className:"font-semibold mb-1"},"3D probe preview (selected hole)"),
-          ok?h(Probe3D,{rows,mode,row:cur,od}):null)),
-      h("div",{className:"card p-3 lg:col-start-2 lg:row-start-1"},
-        cur?h("div",{className:"mb-3 p-3 rounded-lg",style:{background:"var(--hi)"}},
-          h("div",{className:"text-sm",style:{color:"var(--mut)"}},"Hole "+cur.i+" at "+r2(cur.ex)+"° · "+(od?"OD":"ID")+" aim "+r2(cur.aim)+"°"+(cur.tip?" · Tip "+cur.tip.t+" ("+cur.tip.n+")":"")),
-          h("div",{className:"text-3xl font-bold mono"},"A"+(mode==="single"?"90.0":"0.0")+" B"+sg(cur.b))):null,
-        h("div",{className:"overflow-auto max-h-[28rem] lg:max-h-[calc(100vh-18rem)]"},
-          h("table",{className:"w-full mono"},
-            h("thead",null,h("tr",null,h("th",null,"Hole"),h("th",null,"Exact °"),mode==="star"?h("th",null,"Tip"):null,h("th",null,"Probe head"),h("th",null,"Offset °"))),
-            h("tbody",null,rows.map((r,k)=>h("tr",{key:k,className:k===s?"sel":"",onClick:()=>setSel(k)},
-              h("td",{className:"font-bold"},r.i),h("td",null,r2(r.ex)),
-              mode==="star"?h("td",null,"Tip "+r.tip.t):null,
-              h("td",{className:"font-semibold"},"A"+(mode==="single"?"90.0":"0.0")+" B"+sg(r.b)),
-              h("td",{style:{color:Math.abs(r.off)>0?"var(--red)":"var(--ac)"}},(r.off>0?"+":"")+r.off)))))))));
+    h("div",{className:"flex gap-2 mb-2"},tabBtn("single","Single Tip Probe"),tabBtn("star","5-Tip Star Probe")),
+    controls,
+    h("div",{className:"grid gap-3 md:grid-cols-2 xl:grid-cols-3 items-start"},
+      tableCard,
+      h("div",{className:"card p-3 order-1 xl:order-2"},lbl("Top view"),ok?h(Diagram,{rows,mode,sel:s,setSel,od}):null),
+      h("div",{className:"card p-3 order-2 xl:order-3"},lbl("3D probe preview (selected hole)"),ok?h(Probe3D,{rows,mode,row:cur,od}):null)));
 }
 ReactDOM.createRoot(document.getElementById("root")).render(h(App));
