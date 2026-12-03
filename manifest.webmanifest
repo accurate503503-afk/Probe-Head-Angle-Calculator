@@ -1,5 +1,5 @@
 {
-  "name": "CMM Rotating Probe Head Calculator",
+  "name": "Fixed Bed CMM : Probe Head Angle Calculator",
   "short_name": "Probe Head Calc",
   "description": "Probe head A/B angle calculator for RationalDMIS, PC-DMIS and Renishaw heads.",
   "start_url": "./",

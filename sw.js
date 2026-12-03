@@ -1,5 +1,5 @@
-const V="probe-calc-v1";
-const FILES=["./","index.html","app.js","styles.css","manifest.webmanifest","vendor/react.production.min.js","vendor/react-dom.production.min.js","vendor/three.min.js","icons/icon-192.png","icons/icon-512.png","assets/ultra-logo.svg"];
+const V="probe-calc-v2";
+const FILES=["./","index.html","app.js","styles.css","manifest.webmanifest","vendor/react.production.min.js","vendor/react-dom.production.min.js","vendor/three.min.js","icons/icon-192.png","icons/icon-512.png","assets/ultra-logo.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
